@@ -1,6 +1,4 @@
-﻿// Client unico per le API REST del backend (/api/v1/...).
-// Aggiunge il token JWT se presente e trasforma le risposte di errore in eccezioni.
-const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+﻿const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 const TOKEN_KEY = 'funco_token';
 
 export const tokenStore = {
