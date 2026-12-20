@@ -3,6 +3,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AppRoutes } from './App';
 
+vi.mock('react-leaflet', () => ({
+  MapContainer: ({ children }) => <div data-testid="map">{children}</div>,
+  TileLayer: () => null,
+  Marker: () => <div data-testid="marker" />,
+}));
+
 function renderAt(path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -11,28 +17,28 @@ function renderAt(path) {
   );
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('App', () => {
-  test('la Home mostra che il backend è attivo', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ status: 'ok' }),
-    }));
-
+  test('la rotta principale mostra la mappa di Trento', async () => {
     renderAt('/');
 
-    expect(screen.getByRole('heading', { name: /fun & co/i })).toBeInTheDocument();
-    expect(await screen.findByText(/backend: ok/i)).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledWith('/api/v1/health', expect.any(Object));
+    expect(screen.getByRole('heading', { name: /mappa di trento/i })).toBeInTheDocument();
+    expect(screen.getByTestId('map')).toBeInTheDocument();
+    expect(await screen.findAllByTestId('marker')).toHaveLength(3);
   });
 
-  test('se il backend non risponde la Home lo segnala', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('rete assente')));
+  test('se la geolocalizzazione non è disponibile segnala che la mappa è centrata su Trento', async () => {
+    vi.stubGlobal('navigator', { geolocation: undefined });
 
     renderAt('/');
 
-    expect(await screen.findByText(/backend non raggiungibile/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/posizione non disponibile: mappa centrata su trento/i),
+    ).toBeInTheDocument();
   });
 
   test('una pagina inesistente mostra il messaggio 404', () => {
