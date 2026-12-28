@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const UtenteRegistrato = require('../models/UtenteRegistrato');
 const Amico = require('../models/Amico');
 const { TIPI_ATTIVITA } = require('../models/tipoAttivita');
+const { creaToken } = require('../utils/token');
 
 const COSTO_HASH = 10;
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,4 +48,23 @@ async function registra(nome, email, password, interessi = []) {
   }
 }
 
-module.exports = { registra };
+async function login(email, password) {
+  if (!testo(email)) throw errore(400, "L'email è obbligatoria");
+  if (typeof password !== 'string' || password === '') {
+    throw errore(400, 'La password è obbligatoria');
+  }
+
+  const utente = await UtenteRegistrato.findOne({ email: testo(email).toLowerCase() });
+  if (!utente || !(await bcrypt.compare(password, utente.passwordHash))) {
+    throw errore(401, 'Credenziali non valide');
+  }
+  if (utente.sospeso) throw errore(403, 'Account sospeso');
+
+  const ruolo = utente.tipo;
+  return {
+    token: creaToken({ id: utente.id, ruolo }),
+    utente: { id: utente.id, nome: utente.nome, email: utente.email, ruolo },
+  };
+}
+
+module.exports = { registra, login };

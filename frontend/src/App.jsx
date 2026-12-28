@@ -1,4 +1,7 @@
 ﻿import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
+import Navbar from './components/Navbar';
+import Login from './pages/Login';
 import Mappa from './pages/Mappa';
 import NotFound from './pages/NotFound';
 import Registrazione from './pages/Registrazione';
@@ -8,6 +11,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Mappa />} />
       <Route path="/registrazione" element={<Registrazione />} />
+      <Route path="/login" element={<Login />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
@@ -16,7 +20,10 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <AuthProvider>
+        <Navbar />
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

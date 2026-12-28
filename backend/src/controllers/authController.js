@@ -16,4 +16,9 @@ async function registrazione(req, res) {
   res.status(201).json(datiPubblici(amico));
 }
 
-module.exports = { registrazione };
+async function login(req, res) {
+  const { email, password } = req.body ?? {};
+  res.json(await authService.login(email, password));
+}
+
+module.exports = { registrazione, login };
