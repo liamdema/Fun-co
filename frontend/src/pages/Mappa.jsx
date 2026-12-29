@@ -1,3 +1,4 @@
+import Legenda from '../components/Legenda';
 import { useEffect, useState } from 'react';
 import MappaAttivita from '../components/MappaAttivita';
 import { CENTRO_TRENTO } from '../constants/mappa';
@@ -71,6 +72,8 @@ export default function Mappa() {
           </button>
         </div>
       )}
+
+      <Legenda />
 
       <MappaAttivita
         attivita={attivita}
