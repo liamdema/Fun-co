@@ -1,6 +1,6 @@
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { CENTRO_TRENTO, ZOOM_INIZIALE } from '../constants/mappa';
+import { CATEGORIE_ATTIVITA, CENTRO_TRENTO, ZOOM_INIZIALE } from '../constants/mappa';
 
 export default function MappaAttivita({ attivita = [], onSeleziona }) {
   return (
@@ -13,15 +13,21 @@ export default function MappaAttivita({ attivita = [], onSeleziona }) {
         attribution='&copy; OpenStreetMap contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {attivita.map((item) => (
-        <Marker
-          key={item.id}
-          position={[item.posizione.lat, item.posizione.lng]}
-          eventHandlers={{
-            click: () => onSeleziona && onSeleziona(item.id),
-          }}
-        />
-      ))}
+      {attivita.map((item) => {
+        const colore = CATEGORIE_ATTIVITA[item.tipo]?.colore ?? '#6b7280';
+
+        return (
+          <CircleMarker
+            key={item.id}
+            center={[item.posizione.lat, item.posizione.lng]}
+            radius={10}
+            pathOptions={{ color: '#ffffff', weight: 2, fillColor: colore, fillOpacity: 0.9 }}
+            eventHandlers={{
+              click: () => onSeleziona && onSeleziona(item.id),
+            }}
+          />
+        );
+      })}
     </MapContainer>
   );
 }

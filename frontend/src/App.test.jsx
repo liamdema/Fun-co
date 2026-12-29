@@ -6,7 +6,7 @@ import { AppRoutes } from './App';
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }) => <div data-testid="map">{children}</div>,
   TileLayer: () => null,
-  Marker: () => <div data-testid="marker" />,
+  CircleMarker: () => <div data-testid="marker" />,
 }));
 
 function renderAt(path) {
