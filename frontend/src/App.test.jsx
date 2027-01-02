@@ -7,6 +7,7 @@ vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }) => <div data-testid="map">{children}</div>,
   TileLayer: () => null,
   CircleMarker: () => <div data-testid="marker" />,
+  useMapEvents: () => null,
 }));
 
 function renderAt(path) {

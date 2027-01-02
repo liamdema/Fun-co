@@ -10,6 +10,7 @@ export default function Navbar() {
       <div className="navbar-azioni">
         {utente ? (
           <>
+            <Link to="/annunci/nuovo">Nuova attività</Link>
             <span>{utente.nome ?? utente.email}</span>
             <button type="button" onClick={esci}>Esci</button>
           </>
